@@ -1,117 +1,730 @@
-﻿VoiceBot
 
-VoiceBot is a Python application that combines voice recognition and object detection to control a device (e.g., an ESP32-based robot) via voice commands and identify objects using a camera. Built with Kivy for the GUI, OpenCV and YOLOv5 for object detection, and speech_recognition for voice input, it supports multitasking, allowing simultaneous voice control and object identification.
+<p align="center">
+  <img src="voicebot_logo.png" width="140" alt="VoiceBot Logo">
+</p>
 
+<h3 align="center">
+  An intelligent robotic assistant combining voice recognition, real-time object detection and ESP32-based robot control.
+</h3>
 
-Features
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.8--3.10-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/GUI-Kivy-00AEEF?logo=kivy&logoColor=white" alt="Kivy">
+  <img src="https://img.shields.io/badge/AI-YOLOv5-00FFFF?logo=pytorch&logoColor=black" alt="YOLOv5">
+  <img src="https://img.shields.io/badge/Vision-OpenCV-5C3EE8?logo=opencv&logoColor=white" alt="OpenCV">
+  <img src="https://img.shields.io/badge/Voice-SpeechRecognition-8A2BE2" alt="Speech Recognition">
+  <img src="https://img.shields.io/badge/Hardware-ESP32-E7352C?logo=espressif&logoColor=white" alt="ESP32">
+  <img src="https://img.shields.io/badge/Communication-Wi--Fi-orange" alt="Wi-Fi">
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
+</p>
 
-Voice Control: Issue commands like "forward", "backward", "left", or "right" to control an ESP32 device.
-Object Detection: Identify objects in real-time using a webcam and YOLOv5.
-Multitasking: Run voice recognition and object detection concurrently.
-Multilingual Support: Supports English, French, Spanish, and Arabic.
-Customizable Settings: Adjust voice volume, speech rate, and enable/disable voice feedback.
+1. Project Overview
 
-Requirements
+VoiceBot is an intelligent robotic control application developed using Python, Kivy, computer vision and embedded systems technologies.
 
-Hardware:
+The project combines voice recognition and visual object detection to provide an interactive way to control a mobile robot.
 
-A computer (or a display device) with a microphone and webcam.
-An ESP32 device(or raspberry ) configured to receive HTTP commands (update ESP32_IP in GUI.py).
+Through a graphical interface, users can issue voice commands such as forward, backward, left and right. These commands are transmitted over Wi-Fi to an ESP32 microcontroller, which controls the robot's motors.
 
+At the same time, a webcam provides live images that are processed by a YOLOv5 object detection model to identify objects in the surrounding environment.
 
-Software:
+The application is designed to support simultaneous voice interaction and camera-based object detection.
 
-Python 3.8–3.10.
-Dependencies listed in requirements.txt.
+Main Objectives
 
+Develop a graphical interface for intelligent robot interaction.
 
-Operating System: Tested on Windows; Linux/macOS may require additional setup for Kivy and PyAudio.
+Implement voice-command recognition.
 
-Setup
+Integrate real-time object detection using YOLOv5.
 
-Clone the Repository:
-git clone https://github.com/yourusername/VoiceBot.git
+Establish wireless communication between Python and ESP32.
+
+Control robot movement through HTTP commands.
+
+Support multilingual interface and speech-recognition configurations.
+
+Explore the integration of artificial intelligence with embedded robotic systems.
+
+2. Key Features
+
+Voice-Controlled Robot
+
+Control the robot using spoken commands:
+
+Voice Command
+
+Robot Action
+
+Forward
+
+Move forward
+
+Backward
+
+Move backward
+
+Left
+
+Turn left
+
+Right
+
+Turn right
+
+The application uses a microphone to capture audio and Google Speech Recognition to convert spoken commands into text.
+
+Recognized commands are sent to the ESP32 through HTTP GET requests over the local Wi-Fi network.
+
+Real-Time Object Detection
+
+Live webcam acquisition using OpenCV.
+
+YOLOv5s pretrained object detection model.
+
+Frame-by-frame image inference.
+
+Bounding-box visualization.
+
+Object labels and confidence scores.
+
+Display of detected object names in the interface.
+
+Start and stop detection controls.
+
+The main graphical application loads YOLOv5s through PyTorch Hub and processes camera frames in the object-identification screen.
+
+Multilingual Support
+
+The project includes language configurations for four languages:
+
+Language
+
+Code
+
+English
+
+en
+
+French
+
+fr
+
+Spanish
+
+es
+
+Arabic
+
+ar
+
+The language-management module provides translated interface text and language-specific speech-recognition settings.
+
+The separate speech-recognition helper maps the selected language to the corresponding Google recognition language code.
+
+Text-to-Speech
+
+The project includes a pyttsx3-based text-to-speech component.
+
+Its intended functionality includes:
+
+Spoken application feedback.
+
+Configurable speech rate.
+
+Configurable volume.
+
+Language-specific voice selection where a compatible system voice is available.
+
+Some speech-feedback and utility functions remain partially implemented in the current source code.
+
+Graphical User Interface
+
+The application provides:
+
+Login screen.
+
+Main control screen.
+
+Voice recognition controls.
+
+Object identification screen.
+
+Settings interface.
+
+Language selection.
+
+Voice feedback settings.
+
+Status indicators.
+
+Navigation between application screens.
+
+Simultaneous Processing
+
+Voice recognition and object detection use separate processing mechanisms:
+
+Voice commands are handled using Python background threads.
+
+Camera updates and image processing are scheduled through Kivy's Clock.
+
+This allows the application to handle voice interaction while the camera-based detection screen is active.
+
+3. System Architecture
+
+VoiceBot combines three main subsystems:
+
+Voice interaction and command recognition.
+
+Computer vision and object detection.
+
+Embedded robot control through ESP32.
+
+Overall System Architecture
+
+flowchart TD
+    A["User"] --> B["VoiceBot Application"]
+    
+    B --> C["Kivy GUI"]
+    
+    C --> D["Voice Recognition"]
+    C --> E["Object Detection"]
+    
+    D --> F["Microphone"]
+    F --> G["SpeechRecognition"]
+    G --> H["Google Speech Recognition"]
+    H --> I["Command Processing"]
+    
+    I --> J["HTTP GET Request"]
+    J --> K["Wi-Fi Network"]
+    K --> L["ESP32 Web Server"]
+    
+    L --> M["L298N Motor Driver"]
+    M --> N["DC Motors"]
+    
+    L --> O["Servo Motor"]
+    
+    E --> P["Webcam"]
+    P --> Q["OpenCV"]
+    Q --> R["YOLOv5s"]
+    R --> S["Object Labels and Bounding Boxes"]
+    S --> C
+
+Voice-Control Workflow
+
+flowchart TD
+    A["User Speaks"] --> B["Microphone"]
+    B --> C["Audio Capture"]
+    C --> D["Speech Recognition"]
+    D --> E["Recognized Text"]
+    E --> F{"Command?"}
+    
+    F -->|Forward| G["/forward"]
+    F -->|Backward| H["/backward"]
+    F -->|Left| I["/left"]
+    F -->|Right| J["/right"]
+    
+    G --> K["HTTP Request"]
+    H --> K
+    I --> K
+    J --> K
+    
+    K --> L["ESP32"]
+    L --> M["Motor Control"]
+    M --> N["Robot Movement"]
+
+Object Detection Workflow
+
+flowchart TD
+    A["Webcam"] --> B["OpenCV Camera Capture"]
+    B --> C["Frame Acquisition"]
+    C --> D["BGR to RGB Conversion"]
+    D --> E["YOLOv5s Inference"]
+    E --> F["Object Detection Results"]
+    F --> G["Confidence Filtering"]
+    G --> H["Bounding Box Generation"]
+    H --> I["Object Labels"]
+    I --> J["Kivy Camera Display"]
+
+4. Technologies and Tools
+
+Technology
+
+Role
+
+Python
+
+Main programming language
+
+Kivy
+
+Cross-platform graphical interface
+
+OpenCV
+
+Camera acquisition and image processing
+
+YOLOv5s
+
+Deep-learning object detection
+
+PyTorch
+
+Model loading and inference
+
+SpeechRecognition
+
+Speech-to-text processing
+
+Google Speech Recognition
+
+Online voice recognition
+
+PyAudio
+
+Microphone audio acquisition
+
+pyttsx3
+
+Text-to-speech engine
+
+NumPy
+
+Numerical and audio processing
+
+Requests
+
+HTTP communication with ESP32
+
+Pillow
+
+Image handling
+
+YAML
+
+Configuration management
+
+Arduino IDE
+
+ESP32 firmware development
+
+ESP32
+
+Embedded robot controller
+
+L298N
+
+DC motor driver
+
+5. Hardware Architecture
+
+Main Components
+
+Component
+
+Function
+
+Computer
+
+Runs the VoiceBot Python application
+
+Microphone
+
+Captures spoken commands
+
+Webcam
+
+Captures images for object detection
+
+ESP32
+
+Receives wireless movement commands
+
+L298N
+
+Controls the DC motors
+
+Two DC Motors
+
+Drive the mobile robot
+
+Servo Motor
+
+Provides scanning-like movement
+
+LED
+
+Indicates successful Wi-Fi connection
+
+ESP32 Hardware Configuration
+
+The ESP32 firmware is implemented in Arduino C++ using:
+
+WiFi.h
+
+WebServer.h
+
+ESP32Servo.h
+
+The ESP32 connects to the local Wi-Fi network and starts an HTTP server on port 80.
+
+The server exposes the following endpoints:
+
+HTTP Endpoint
+
+Function
+
+/
+
+Basic ESP32 connection test
+
+/forward
+
+Move the robot forward
+
+/backward
+
+Move the robot backward
+
+/left
+
+Turn the robot left
+
+/right
+
+Turn the robot right
+
+The current firmware executes each movement for approximately three seconds before stopping the motors.
+
+Pin Configuration
+
+The current controlled_robot.ino firmware uses the following assignments:
+
+ESP32 GPIO
+
+Connected Component
+
+Function
+
+GPIO18
+
+L298N IN1
+
+Motor control
+
+GPIO19
+
+L298N IN2
+
+Motor control
+
+GPIO5
+
+L298N IN3
+
+Motor control
+
+GPIO27
+
+L298N IN4
+
+Motor control
+
+GPIO25
+
+L298N ENA
+
+Motor A speed
+
+GPIO26
+
+L298N ENB
+
+Motor B speed
+
+GPIO14
+
+Servo
+
+Servo control
+
+GPIO2
+
+LED
+
+Wi-Fi status indicator
+
+Important: Check the actual wiring and motor-driver configuration before powering the robot. Ensure the ESP32 and motor driver have an appropriate common ground and power supply.
+
+6. Software Architecture
+
+The project is divided into several Python modules, each responsible for a particular function.
+
+Repository Structure
+
+VoiceBot/
+│
+├── GUI.py
+│
+├── Speech_Reco.py
+├── object_detection.py
+├── voice_detection.py
+├── language_support.py
+├── my_utils.py
+│
+├── controlled_robot.ino
+│
+├── config.yaml
+│
+├── translations/
+│   ├── en.json
+│   ├── fr.json
+│   ├── es.json
+│   └── ar.json
+│
+├── src/
+│
+├── requirements.txt
+├── LICENSE
+├── README.md
+│
+└── voicebot_logo.png
+
+Main Python Modules
+
+File
+
+Responsibility
+
+GUI.py
+
+Main Kivy application, screen navigation, voice-control integration and YOLOv5 camera interface
+
+Speech_Reco.py
+
+Voice command recognition, language-specific recognition settings and command processing utilities
+
+object_detection.py
+
+Separate OpenCV/PyTorch object-detection utility
+
+voice_detection.py
+
+Audio processing and voice activity detection using WebRTC VAD
+
+language_support.py
+
+Language configuration and translation management
+
+my_utils.py
+
+Configuration, logging, credentials and text-to-speech utilities
+
+controlled_robot.ino
+
+ESP32 Wi-Fi server, motor control, servo operation and HTTP endpoint handling
+
+config.yaml
+
+Application configuration
+
+requirements.txt
+
+Python package dependencies
+
+translations/
+
+Language translation files
+
+7. Installation and Setup
+
+Prerequisites
+
+Before running the project, prepare:
+
+Hardware
+
+Computer with microphone and webcam.
+
+ESP32 development board.
+
+L298N motor driver.
+
+Two DC motors.
+
+Servo motor.
+
+Appropriate power supply.
+
+Software
+
+Python 3.8–3.10 (the version range documented by the original project).
+
+Arduino IDE.
+
+ESP32 board support package.
+
+Git.
+
+Local Wi-Fi network.
+
+Step 1 – Clone the Repository
+
+git clone https://github.com/hadil-ftini/VoiceBot.git
+
 cd VoiceBot
 
+Step 2 – Create a Virtual Environment
 
-Create a Virtual Environment:
+Windows:
+
 python -m venv venv
-source venv/bin/activate  # On Linux/macOS
-.\venv\Scripts\activate   # On Windows
 
+venv\Scripts\activate
 
-Install Dependencies:
+Linux / macOS:
+
+python3 -m venv venv
+
+source venv/bin/activate
+
+Step 3 – Install Python Dependencies
+
+python -m pip install --upgrade pip
+
 pip install -r requirements.txt
 
+The repository currently specifies the following dependencies:
 
-Configure the ESP32:
+Package
 
-Update the ESP32_IP variable in GUI.py to match your ESP32’s IP address:ESP32_IP = "192.168.46.16"  # Replace with your ESP32's IP
+Version
 
+Kivy
 
-Ensure the ESP32 is running a server that accepts HTTP GET requests for commands (/forward, /backward, /left, /right).
+2.2.1
 
+OpenCV
 
-Verify Resources:
+4.8.0.76
 
-Ensure voicebot_logo.png is in the project directory.
-Connect a microphone and webcam.
-Ensure an internet connection for the first run (to download the YOLOv5 model).
+PyTorch
 
+2.0.1
 
+TorchVision
 
-Running the Application
+0.15.2
 
-Activate the virtual environment (if not already active):
-source venv/bin/activate  # On Linux/macOS
-.\venv\Scripts\activate   # On Windows
+SpeechRecognition
 
+3.10.0
 
-Run the application:
-python GUI.py
+pyttsx3
 
+2.90
 
-Usage:
+NumPy
 
-Login Screen: Enter credentials (configured in my_utils.py) or use voice input for username/password.
+1.24.3
 
-Main Screen:
-Click "Start" to begin voice recognition (button turns red and says "Stop").
-Say commands like "forward", "backward", "left", or "right" to control the ESP32.
-Click "Object Identification" to open the camera and detect objects.
-Both tasks can run simultaneously (e.g., speak commands while detecting objects).
+Requests
 
+2.31.0
 
-Settings: Adjust voice volume, speech rate, or toggle voice feedback.
-Logout: Return to the login screen.
+Pillow
 
+10.0.0
 
+PyAudio
 
-Troubleshooting
+0.2.14
 
-Microphone Issues:
+The voice_detection.py module also imports webrtcvad, which should be installed separately if you intend to use that module.
 
-Ensure a microphone is connected and accessible.
-Test with:
-import speech_recognition as sr
-r = sr.Recognizer()
-with sr.Microphone() as source:
-    print("Say something...")
-    audio = r.listen(source)
-    print(r.recognize_google(audio))
+pip install webrtcvad
 
+Note: PyAudio, PyTorch and Kivy installation can vary depending on your operating system and Python version.
 
-Install PyAudio if needed:pip install pyaudio
+Step 4 – Install System Dependencies
 
+Ubuntu / Debian:
 
+sudo apt update
 
+sudo apt install -y \
+    python3-dev \
+    portaudio19-dev \
+    ffmpeg \
+    libsdl2-dev \
+    libsdl2-image-dev \
+    libsdl2-mixer-dev \
+    libsdl2-ttf-dev \
+    espeak \
+    espeak-ng
 
-Camera Issues:
+For macOS, install the relevant SDL2 and PortAudio dependencies using Homebrew.
 
-Ensure no other application is using the webcam.
-Test with:
+Step 5 – Configure the ESP32 IP Address
+
+Open GUI.py and locate:
+
+ESP32_IP = "192.168.46.16"
+
+Replace the example address with the IP address assigned to your ESP32.
+
+For example:
+
+ESP32_IP = "192.168.1.100"
+
+Both the computer and ESP32 must be connected to the same local network.
+
+Security recommendation: Do not commit personal IP configurations or Wi-Fi credentials to a public repository. Store private settings separately.
+
+Step 6 – Configure the ESP32
+
+Open controlled_robot.ino in Arduino IDE.
+
+Select the correct ESP32 board.
+
+Configure your Wi-Fi credentials locally.
+
+Verify the motor-driver and servo pin assignments.
+
+Connect the ESP32 through USB.
+
+Compile and upload the firmware.
+
+Open the Serial Monitor at 115200 baud.
+
+Check the Wi-Fi connection and printed IP address.
+
+The firmware starts an HTTP server on port 80 after successfully connecting to Wi-Fi.
+
+Step 7 – Verify the ESP32 Connection
+
+Open a terminal and test the root endpoint:
+
+curl http://192.168.1.100/
+
+Expected response:
+
+Hello from ESP32!
+
+Replace the IP address with your actual ESP32 address.
+
+Caution: The movement endpoints activate the motors. Test the robot with its wheels safely lifted or the robot secured before issuing movement commands.
+
+Step 8 – Verify the Camera and Microphone
+
+Connect a webcam and microphone before launching the application.
+
+Test the webcam:
+
 import cv2
+
 cap = cv2.VideoCapture(0)
+
 if cap.isOpened():
     ret, frame = cap.read()
     print("Camera working:", ret)
@@ -119,66 +732,487 @@ if cap.isOpened():
 else:
     print("Camera not accessible")
 
+Test the microphone:
 
+import speech_recognition as sr
 
+recognizer = sr.Recognizer()
 
-Kivy on Linux/macOS:
+with sr.Microphone() as source:
+    print("Say something...")
+    audio = recognizer.listen(source)
 
-Install SDL2 dependencies:sudo apt-get install libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev  # Ubuntu
-brew install sdl2 sdl2_image sdl2_ttf sdl2_mixer  # macOS
+    print(recognizer.recognize_google(audio))
 
+Step 9 – Launch VoiceBot
 
+python GUI.py
 
+The Kivy application should start and display the login interface.
 
-YOLOv5 Model:
+8. User Guide
 
-Ensure an internet connection for the first run to download the model.
-If slow, switch to a lighter model in ObjectIdentificationScreen.load_model (e.g., yolov5n).
+A. Login Screen
 
+Launch VoiceBot.
 
-ESP32 Connection:
+Enter the configured login information.
 
-Verify the ESP32’s IP and ensure it’s on the same network.
-Test with:
-curl http://192.168.46.16/forward
+Access the main application screen.
 
+The current repository includes testing-oriented credential logic. Do not use it as a secure authentication system without implementing proper credential validation.
 
+B. Voice-Controlled Robot
 
+Connect the computer and ESP32 to the same Wi-Fi network.
 
+Verify the ESP32 IP address.
 
-Project Structure
+Open the main application screen.
 
-GUI.py: Main application with Kivy GUI, voice recognition, and object detection.
-Speech_Reco.py: Voice recognition logic (implements listen_for_command).
-object_detection.py: Object detection utilities (implements detect_objects).
-my_utils.py: Utilities for credentials, text-to-speech, and configuration.
-language_support.py: Language management for multilingual support.
-voicebot_logo.png: Logo image for the GUI.
-requirements.txt: Python dependencies.
+Click Start to enable voice recognition.
 
+Speak one of the supported movement commands.
 
+The application recognizes the command and sends the corresponding HTTP request.
 
-ESP32 Hardware Control
-The ESP32 microcontroller is programmed using Arduino to act as a web server that receives HTTP requests from the VoiceBot application and controls hardware components accordingly.
-Features:
-• Wi-Fi Connection: Connects to your local Wi-Fi network and hosts a web server.
-• HTTP Command Handling: Listens for /forward, /backward, /left, and /right commands from the VoiceBot GUI and controls motors accordingly.
-• Motor Control: Uses L298N motor driver to drive a robot (2 DC motors) in various directions.
-• Servo Scanning: Continuously rotates a servo (radar-like motion) to simulate object scanning or head movement.
-• LED Indicator: Turns on an LED once Wi-Fi is successfully connected.
-Pin Configuration:
-• Motors (L298N): IN1, IN2, IN3, IN4, ENA, ENB
-• Servo: Connected to pin 14
-• LED: Pin 2 (onboard)
-• Wi-Fi SSID/Password: Replace with your own credentials
-Usage:
-• Flash the Arduino code to the ESP32 using the Arduino IDE.
-• Ensure the ESP32 is on the same network as the VoiceBot app.
-• Update the ESP32_IP variable in GUI.py to match the IP printed in the serial monitor.
-• The ESP32 responds to commands sent by VoiceBot via HTTP, enabling real-time robot movement.
+The ESP32 receives the request and controls the motors.
 
+Click Stop to stop the voice-listening loop.
 
-Contributing
-Feel free to fork the repository, submit pull requests, or open issues for bugs or feature requests.
+C. Object Identification
+
+Open the Object Identification screen.
+
+Click Identify.
+
+Allow the application to initialize the webcam.
+
+The application loads the pretrained YOLOv5s model.
+
+Camera frames are processed continuously.
+
+Detected objects are displayed with bounding boxes and confidence scores.
+
+Click Stop to stop the detection process.
+
+First-run note: The YOLOv5 model is loaded using PyTorch Hub, so internet access may be needed to download the model and its dependencies the first time.
+
+D. Settings
+
+The settings screen provides controls for:
+
+Voice volume.
+
+Speech rate.
+
+Voice feedback.
+
+Application navigation.
+
+The language-management module provides configurations for English, French, Spanish and Arabic.
+
+9. Object Detection: YOLOv5
+
+VoiceBot uses the YOLOv5 object detection architecture.
+
+YOLO stands for You Only Look Once. It is a family of deep-learning models designed to detect objects in images and video frames.
+
+Model Used
+
+The main GUI loads the pretrained YOLOv5s model using:
+
+import torch
+
+model = torch.hub.load(
+    'ultralytics/yolov5',
+    'yolov5s',
+    pretrained=True
+)
+
+The yolov5s model is a small variant designed to provide a balance between inference speed and detection accuracy.
+
+Detection Pipeline
+
+Capture a frame from the webcam.
+
+Convert the frame from BGR to RGB.
+
+Pass the frame to the YOLOv5 model.
+
+Retrieve bounding-box predictions.
+
+Filter detections using a confidence threshold of 0.25.
+
+Extract the detected object class and confidence score.
+
+Draw bounding boxes and labels.
+
+Update the Kivy interface.
+
+Detection Output
+
+Each detected object includes:
+
+Object class.
+
+Confidence score.
+
+Bounding-box coordinates.
+
+The current application uses the pretrained model's available object classes.
+
+10. Voice Recognition and Multilingual Processing
+
+Speech Recognition
+
+The application uses the Python SpeechRecognition library to capture microphone input and convert spoken words into text.
+
+The recognition helper uses Google's online speech-recognition service.
+
+The language-specific recognition codes include:
+
+Language
+
+Google Recognition Code
+
+English
+
+en-US
+
+French
+
+fr-FR
+
+Spanish
+
+es-ES
+
+Arabic
+
+ar-SA
+
+Command Processing
+
+After speech recognition, the application processes the resulting text and identifies the requested movement.
+
+For example:
+
+if "forward" in text:
+    send_command("forward")
+
+elif "backward" in text:
+    send_command("backward")
+
+elif "left" in text:
+    send_command("left")
+
+elif "right" in text:
+    send_command("right")
+
+The main GUI's current voice-command loop uses these English command keywords. The multilingual recognition helper and translation resources provide additional language support, but multilingual command execution should be tested and integrated consistently before claiming that all four languages control the robot.
+
+Text-to-Speech
+
+The project includes pyttsx3 for local speech synthesis.
+
+The voice engine attempts to select available system voices and configure speech rate and volume.
+
+Available voices depend on the operating system and installed speech engines.
+
+11. ESP32 Firmware and Robot Control
+
+The ESP32 acts as a wireless HTTP server.
+
+It receives requests from the Python application and translates them into motor-control operations.
+
+Communication Protocol
+
+The Python application sends HTTP GET requests:
+
+import requests
+
+ESP32_IP = "192.168.1.100"
+
+def send_command(command):
+    url = f"http://{ESP32_IP}/{command}"
+
+    try:
+        response = requests.get(url)
+        print("Command:", command)
+        print("Response:", response.text)
+
+    except Exception as error:
+        print("Communication error:", error)
+
+ESP32 HTTP Server
+
+The Arduino firmware registers the following routes:
+
+server.on("/forward", []() {
+    moveForward();
+    delay(3000);
+    stopMotors();
+    server.send(200, "text/plain", "Moved Forward");
+});
+
+server.on("/backward", []() {
+    moveBackward();
+    delay(3000);
+    stopMotors();
+    server.send(200, "text/plain", "Moved Backward");
+});
+
+server.on("/left", []() {
+    turnLeft();
+    delay(3000);
+    stopMotors();
+    server.send(200, "text/plain", "Turned Left");
+});
+
+server.on("/right", []() {
+    turnRight();
+    delay(3000);
+    stopMotors();
+    server.send(200, "text/plain", "Turned Right");
+});
+
+Servo Scanning
+
+The ESP32 firmware also controls a servo motor connected to GPIO14.
+
+The servo moves between 0° and 180° and returns to its initial position, producing a scanning-like movement.
+
+This servo operation is independent of the YOLOv5 camera-based object detection pipeline.
+
+12. Current Development Status
+
+The repository contains the graphical application, YOLOv5 inference pipeline, voice-command integration and ESP32 firmware.
+
+Some utilities and security-related components still require improvement.
+
+Component
+
+Current status
+
+Kivy graphical interface
+
+Implemented
+
+Login screen
+
+Implemented
+
+Main application navigation
+
+Implemented
+
+Camera acquisition
+
+Implemented
+
+YOLOv5s model loading in GUI
+
+Implemented
+
+Object detection in GUI
+
+Implemented
+
+Bounding-box visualization
+
+Implemented
+
+Speech recognition
+
+Implemented
+
+English movement command handling
+
+Implemented
+
+HTTP communication with ESP32
+
+Implemented
+
+ESP32 HTTP server
+
+Implemented
+
+L298N motor control
+
+Implemented
+
+Servo scanning
+
+Implemented
+
+Language configuration
+
+Implemented
+
+Multilingual command execution in main GUI
+
+Requires further integration
+
+Secure login and credential management
+
+Requires improvement
+
+Persistent application settings
+
+Requires improvement
+
+Separate object_detection.py utility
+
+Incomplete
+
+Fully integrated speech feedback
+
+Requires further improvement
+
+13. Troubleshooting
+
+Microphone Problems
+
+Possible causes:
+
+Microphone not connected.
+
+Incorrect audio input device.
+
+Missing PyAudio installation.
+
+Microphone permissions not granted.
+
+Install PyAudio if necessary:
+
+pip install PyAudio
+
+Camera Problems
+
+Check that the webcam is connected.
+
+Ensure another application is not using the camera.
+
+Verify that OpenCV can access camera index 0.
+
+Check camera permissions.
+
+YOLOv5 Model Loading Problems
+
+Ensure an internet connection is available during initial model download.
+
+Verify PyTorch and TorchVision compatibility.
+
+Check that the YOLOv5 repository can be accessed.
+
+Verify that the computer has sufficient memory.
+
+The main GUI currently loads yolov5s. Changing to a smaller model such as yolov5n would require modifying the model-loading function.
+
+ESP32 Connection Problems
+
+Check the ESP32 Wi-Fi connection.
+
+Confirm that both devices are connected to the same network.
+
+Verify the IP address in GUI.py.
+
+Confirm that the ESP32 server is running.
+
+Test the HTTP root endpoint before sending movement commands.
+
+Kivy Installation Problems
+
+Kivy installation may require additional SDL2 dependencies, especially on Linux and macOS.
+
+Consult the official installation documentation:
+
+https://kivy.org/doc/stable/gettingstarted/installation.html
+
+14. Privacy and Security
+
+Microphone audio is processed using the configured speech-recognition service.
+
+Google Speech Recognition requires internet connectivity.
+
+YOLOv5 inference is performed locally after the model has been loaded.
+
+ESP32 communication currently uses HTTP over the local network, without application-level authentication.
+
+Do not expose the ESP32 control server directly to the public internet.
+
+Do not commit Wi-Fi passwords, personal credentials or private configuration files.
+
+Replace the current testing-oriented login logic with secure authentication before deployment.
+
+15. Future Improvements
+
+Potential developments include:
+
+Integrate object detection results with voice feedback.
+
+Add multilingual movement commands.
+
+Add wake-word detection.
+
+Implement offline speech recognition.
+
+Add obstacle avoidance using distance sensors.
+
+Integrate ultrasonic sensors with the ESP32.
+
+Improve motor speed control using PWM.
+
+Add configurable movement duration.
+
+Implement a secure authentication mechanism.
+
+Add real-time robot status monitoring.
+
+Improve error handling and Wi-Fi reconnection.
+
+Optimize YOLO inference for Raspberry Pi deployment.
+
+Add a robot camera stream accessible from the GUI.
+
+16. References
+
+Official Documentation
+
+Kivy: https://kivy.org/doc/stable/
+
+OpenCV: https://docs.opencv.org/
+
+PyTorch: https://pytorch.org/docs/stable/index.html
+
+YOLOv5: https://github.com/ultralytics/yolov5
+
+SpeechRecognition: https://pypi.org/project/SpeechRecognition/
+
+pyttsx3: https://pypi.org/project/pyttsx3/
+
+ESP32 Arduino Core: https://docs.espressif.com/projects/arduino-esp32/en/latest/
+
+Arduino: https://docs.arduino.cc/
+
+17. Author
+
+Hadil Ftini
+
+Electrical Engineering Student | Embedded Systems | Robotics | AI & Computer Vision
+
+GitHub: hadil-ftini
+
+LinkedIn: Hadil Ftini
+
+Portfolio: hadil-ftini.github.io
+
+<p align="center">
+  <i>Bringing together artificial intelligence, voice interaction and embedded robotics.</i>
+</p>
+
 License
-MIT License (update with your preferred license).
+
+This project is distributed under the MIT License. See the LICENSE file for details.
